@@ -9,17 +9,39 @@ public class DBConnection {
 
     private static final String URL =
             "jdbc:mysql://localhost:3306/medicine_reminder";
+
     private static final String USER = "root";
+
     private static final String PASSWORD = "";
 
+    // Private constructor prevents object creation
+    private DBConnection() {
+    }
+
+    // Establish Database Connection
     public static Connection getConnection() {
+
         try {
-            Connection con = DriverManager.getConnection(URL, USER, PASSWORD);
-            return con;
+
+            Connection connection =
+                    DriverManager.getConnection(
+                            URL,
+                            USER,
+                            PASSWORD
+                    );
+
+            return connection;
 
         } catch (SQLException e) {
-            System.err.println("Database Connection Failed!");
-            System.err.println("Error: " + e.getMessage());
+
+            System.err.println(
+                    "Database Connection Failed!"
+            );
+
+            System.err.println(
+                    "Reason: " + e.getMessage()
+            );
+
             return null;
         }
     }
