@@ -396,47 +396,7 @@ public class MedicineDAO {
                     userId
             );
 
-            System.out.println(
-                    "UPDATE DEBUG:"
-            );
 
-            System.out.println(
-                    "Medicine ID = "
-                            + medicine.getId()
-            );
-
-            System.out.println(
-                    "User ID = "
-                            + userId
-            );
-
-            System.out.println(
-                    "Medicine Name = "
-                            + medicine.getName()
-            );
-
-            System.out.println(
-                    "Dosage = "
-                            + medicine.getDosage()
-            );
-
-            System.out.println(
-                    "Display Time = "
-                            + medicine.getTime()
-            );
-
-            System.out.println(
-                    "Database Time = "
-                            + databaseTime
-            );
-
-            int rows =
-                    ps.executeUpdate();
-
-            System.out.println(
-                    "Rows Updated = "
-                            + rows
-            );
 
             if (rows > 0) {
 
