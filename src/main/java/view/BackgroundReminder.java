@@ -1,3 +1,4 @@
+
 package view;
 
 import database.DBConnection;
@@ -34,7 +35,6 @@ public class BackgroundReminder {
 
         timer.scheduleAtFixedRate(
                 new TimerTask() {
-
                     @Override
                     public void run() {
                         checkReminders(userId);
@@ -60,87 +60,86 @@ public class BackgroundReminder {
 
         String sql =
                 "SELECT medicine_name, dosage, reminder_time " +
-                        "FROM medicines WHERE user_id=?";
+                        "FROM medicines WHERE user_id = ?";
 
-        try (
-                Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(sql)
-        ) {
+        try (Connection con = DBConnection.getConnection()) {
 
-            ps.setInt(1, userId);
+            if (con == null) {
+                System.out.println("Database connection unavailable.");
+                return;
+            }
 
-            try (ResultSet rs = ps.executeQuery()) {
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-                LocalTime now = LocalTime.now();
+                ps.setInt(1, userId);
 
-                String currentTime =
-                        now.format(TIME_FORMAT);
+                try (ResultSet rs = ps.executeQuery()) {
 
-                while (rs.next()) {
+                    LocalTime now = LocalTime.now();
 
-                    String medicineName =
-                            rs.getString("medicine_name");
+                    String currentTime =
+                            now.format(TIME_FORMAT);
 
-                    String dosage =
-                            rs.getString("dosage");
+                    while (rs.next()) {
 
-                    String databaseTime =
-                            rs.getString("reminder_time");
+                        String medicineName =
+                                rs.getString("medicine_name");
 
-                    if (databaseTime == null) {
-                        continue;
-                    }
+                        String dosage =
+                                rs.getString("dosage");
 
-                    LocalTime reminderTime =
-                            LocalTime.parse(
-                                    databaseTime.length() >= 8
-                                            ? databaseTime.substring(0, 8)
-                                            : databaseTime
-                            );
+                        String databaseTime =
+                                rs.getString("reminder_time");
 
-                    String displayTime =
-                            reminderTime.format(TIME_FORMAT);
+                        if (databaseTime == null) {
+                            continue;
+                        }
 
-                    String reminderKey =
-                            LocalDate.now()
-                                    + "_"
-                                    + medicineName
-                                    + "_"
-                                    + displayTime;
+                        LocalTime reminderTime =
+                                LocalTime.parse(
+                                        databaseTime.length() >= 8
+                                                ? databaseTime.substring(0, 8)
+                                                : databaseTime
+                                );
 
-                    if (currentTime.equals(displayTime)
-                            && !shownReminders.contains(reminderKey)) {
+                        String displayTime =
+                                reminderTime.format(TIME_FORMAT);
 
-                        shownReminders.add(reminderKey);
+                        String reminderKey =
+                                LocalDate.now()
+                                        + "_"
+                                        + medicineName
+                                        + "_"
+                                        + displayTime;
 
-                        SwingUtilities.invokeLater(() -> {
+                        if (currentTime.equals(displayTime)
+                                && !shownReminders.contains(reminderKey)) {
 
-                            playAlarm();
+                            shownReminders.add(reminderKey);
 
-                            MessageBox.info(
-                                    null,
-                                    "Medicine Reminder\n\n"
-                                            + "Medicine: "
-                                            + medicineName
-                                            + "\nDosage: "
-                                            + dosage
-                                            + "\nTime: "
-                                            + displayTime
-                            );
+                            SwingUtilities.invokeLater(() -> {
 
-                            // Popup close hone ke baad alarm OFF
-                            stopAlarm();
-                        });
+                                playAlarm();
+
+                                MessageBox.info(
+                                        null,
+                                        "Medicine Reminder\n\n"
+                                                + "Medicine: " + medicineName
+                                                + "\nDosage: " + dosage
+                                                + "\nTime: " + displayTime
+                                );
+
+                                stopAlarm();
+                            });
+                        }
                     }
                 }
-
             }
 
         } catch (Exception e) {
 
             System.out.println(
-                    "Background Reminder Error: "
-                            + e.getMessage()
+                    "Background Reminder Error: " + e.getMessage()
             );
         }
     }
@@ -149,56 +148,38 @@ public class BackgroundReminder {
 
         try {
 
-            if (currentClip != null
-                    && currentClip.isRunning()) {
+            if (currentClip != null && currentClip.isRunning()) {
                 return;
             }
 
             java.net.URL soundURL =
                     BackgroundReminder.class
                             .getClassLoader()
-                            .getResource(
-                                    "Medicine_alarm.wav"
-                            );
+                            .getResource("Medicine_alarm.wav");
 
             if (soundURL == null) {
-
-                System.out.println(
-                        "Medicine_alarm.wav not found!"
-                );
-
+                System.out.println("Medicine_alarm.wav not found!");
                 return;
             }
 
-            AudioInputStream audioStream =
-                    AudioSystem.getAudioInputStream(
-                            soundURL
-                    );
+            try (AudioInputStream audioStream =
+                         AudioSystem.getAudioInputStream(soundURL)) {
 
-            currentClip =
-                    AudioSystem.getClip();
-
-            currentClip.open(audioStream);
-
-            currentClip.loop(
-                    Clip.LOOP_CONTINUOUSLY
-            );
-
-            currentClip.start();
+                currentClip = AudioSystem.getClip();
+                currentClip.open(audioStream);
+                currentClip.loop(Clip.LOOP_CONTINUOUSLY);
+                currentClip.start();
+            }
 
         } catch (Exception e) {
 
-            System.out.println(
-                    "Alarm Error: "
-                            + e.getMessage()
-            );
+            System.out.println("Alarm Error: " + e.getMessage());
         }
     }
 
     private static void stopAlarm() {
 
         if (currentClip != null) {
-
             currentClip.stop();
             currentClip.close();
             currentClip = null;
