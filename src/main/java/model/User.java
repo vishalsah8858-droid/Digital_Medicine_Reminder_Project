@@ -1,3 +1,4 @@
+
 package model;
 
 public class User {
@@ -7,9 +8,11 @@ public class User {
     private String email;
     private String password;
 
+    // Default Constructor
     public User() {
     }
 
+    // Parameterized Constructor
     public User(int id, String name, String email, String password) {
         this.id = id;
         this.name = name;
@@ -17,6 +20,7 @@ public class User {
         this.password = password;
     }
 
+    // Getters and Setters
     public int getId() {
         return id;
     }
@@ -47,5 +51,15 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    // Display User Information Safely
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", email='" + email + '\'' +
+                '}';
     }
 }
