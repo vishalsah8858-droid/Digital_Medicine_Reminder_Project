@@ -1,3 +1,4 @@
+
 package model;
 
 public class Medicine {
@@ -7,9 +8,11 @@ public class Medicine {
     private String dosage;
     private String time;
 
+    // Default Constructor
     public Medicine() {
     }
 
+    // Parameterized Constructor
     public Medicine(int id, String name, String dosage, String time) {
         this.id = id;
         this.name = name;
@@ -17,6 +20,7 @@ public class Medicine {
         this.time = time;
     }
 
+    // Getters and Setters
     public int getId() {
         return id;
     }
@@ -47,5 +51,16 @@ public class Medicine {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    // Display Medicine Information
+    @Override
+    public String toString() {
+        return "Medicine{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", dosage='" + dosage + '\'' +
+                ", time='" + time + '\'' +
+                '}';
     }
 }
