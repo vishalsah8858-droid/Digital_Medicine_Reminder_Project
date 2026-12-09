@@ -1,3 +1,4 @@
+
 package view;
 
 import java.awt.*;
@@ -47,4 +48,20 @@ public class Theme {
 
     public static final Color BORDER =
             new Color(210, 225, 226);
+
+
+    // ================= COMMON FONTS =================
+
+    public static final Font TITLE_FONT =
+            new Font("Arial", Font.BOLD, 24);
+
+    public static final Font SUBTITLE_FONT =
+            new Font("Arial", Font.BOLD, 18);
+
+    public static final Font NORMAL_FONT =
+            new Font("Arial", Font.PLAIN, 14);
+
+    public static final Font SMALL_FONT =
+            new Font("Arial", Font.PLAIN, 12);
+
 }
